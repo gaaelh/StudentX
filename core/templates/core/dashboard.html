@@ -1,0 +1,12 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+    <h1>My Dashboard</h1>
+
+    <div class="mt-4">
+        <h4>{{ user.username }}</h4>
+        <p>{{ user.email }}</p>
+    </div>
+
+{% endblock %}
