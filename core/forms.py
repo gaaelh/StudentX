@@ -1,22 +1,126 @@
-
-from django.contrib.auth.forms import UserCreationForm
+from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.forms import UserCreationForm
+
+from .models import Profile, Listing
+
+
+def validate_image(image):
+
+    if image and hasattr(image, 'size'):
+
+        if image.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                'Images cannot exceed 5 MB.'
+            )
+
+    return image
+
 
 class StudentRegistrationForm(UserCreationForm):
 
+    email = forms.EmailField(required=True)
+
     class Meta:
         model = User
-        fields = ['username', 'email', 'password1', 'password2']
+        fields = [
+            'username',
+            'email',
+            'password1',
+            'password2'
+        ]
 
-        help_texts = {
-            'username': '',
-        }
+    def clean_email(self):
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        email = self.cleaned_data['email'].strip().lower()
 
-        self.fields['password1'].help_text = (
-            "Use at least 8 characters."
-        )
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'This email is already registered.'
+            )
 
-        self.fields['password2'].help_text = ''
+        return email
+
+
+class PostForm(forms.Form):
+
+    content = forms.CharField(
+        max_length=2000,
+        required=False
+    )
+
+    image = forms.ImageField(required=False)
+
+    def clean_image(self):
+        return validate_image(self.cleaned_data.get('image'))
+
+    def clean(self):
+
+        cleaned = super().clean()
+
+        if not cleaned.get('content') and not cleaned.get('image'):
+            raise forms.ValidationError(
+                'Add text or an image to your post.'
+            )
+
+        return cleaned
+
+
+class ProfileForm(forms.ModelForm):
+
+    class Meta:
+        model = Profile
+        fields = ['avatar', 'bio', 'university', 'major']
+
+    def clean_avatar(self):
+        return validate_image(self.cleaned_data.get('avatar'))
+
+
+class ListingForm(forms.ModelForm):
+
+    class Meta:
+        model = Listing
+        fields = [
+            'title',
+            'description',
+            'price',
+            'category',
+            'image'
+        ]
+
+    def clean_price(self):
+
+        price = self.cleaned_data['price']
+
+        if price < 0:
+            raise forms.ValidationError(
+                'Price cannot be negative.'
+            )
+
+        return price
+
+    def clean_image(self):
+        return validate_image(self.cleaned_data.get('image'))
+
+
+class AccountForm(forms.ModelForm):
+
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email']
+
+    def clean_email(self):
+
+        email = self.cleaned_data['email'].strip().lower()
+
+        if User.objects.filter(
+            email__iexact=email
+        ).exclude(pk=self.instance.pk).exists():
+
+            raise forms.ValidationError(
+                'This email is already registered.'
+            )
+
+        return email

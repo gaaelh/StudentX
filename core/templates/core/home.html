@@ -1,211 +1,661 @@
-
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudentX</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
 
-    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    <title>StudentX | Connect with your campus</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{% static 'core/css/style.css' %}">
+
 </head>
 
 <body>
 
-<!-- StudentX Navigation Bar -->
-<nav class="navbar navbar-expand-lg navbar-dark studentx-navbar">
-    <div class="container">
+<!-- NAVIGATION -->
 
-        <a class="navbar-brand fw-bold" href="{% url 'home' %}">
-            StudentX
+<header class="public-navbar">
+
+    <div class="container public-nav-content">
+
+        <a href="{% url 'home' %}" class="brand-logo">
+            Student<span>X</span>
         </a>
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#studentxNav"
-                aria-controls="studentxNav"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <nav class="public-nav-links">
 
-        <div class="collapse navbar-collapse" id="studentxNav">
-            <div class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+            <a href="#features" class="desktop-link">
+                Features
+            </a>
 
-                <a class="nav-link" href="#features">
-                    Features
+            <a href="#how-it-works" class="desktop-link">
+                How It Works
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'student_home' %}"
+                   class="btn-orange">
+
+                    Campus Feed
+
+                    <i class="bi bi-arrow-right"></i>
+
                 </a>
 
-                <a class="nav-link" href="#how-it-works">
-                    How it works
+            {% else %}
+
+                <a href="{% url 'login' %}">
+                    Log in
                 </a>
 
-                {% if user.is_authenticated %}
+                <a href="{% url 'register' %}"
+                   class="btn-orange">
 
-                    <span class="nav-link text-white">
-                        Welcome, {{ user.username }}!
-                    </span>
+                    Join Now
 
-                    <form method="POST"
-                          action="{% url 'logout' %}"
-                          class="m-0">
-                        {% csrf_token %}
+                </a>
 
-                        <button type="submit"
-                                class="btn btn-outline-light rounded-pill px-4">
-                            Log out
-                        </button>
-                    </form>
+            {% endif %}
 
-                {% else %}
+        </nav>
 
-                    <a class="nav-link" href="{% url 'login' %}">
-                        Log in
-                    </a>
-
-                    <a class="btn btn-light rounded-pill px-4"
-                       href="{% url 'register' %}">
-                        Join now
-                    </a>
-
-                {% endif %}
-
-            </div>
-        </div>
     </div>
-</nav>
 
+</header>
 
-<!-- StudentX Welcome Section -->
-<section class="hero-section container">
-    <div class="row align-items-center">
+<!-- HERO -->
 
-        <!-- Left Side -->
-        <div class="col-lg-7">
+<section class="hero">
 
-            <h1 class="hero-title">
-                Your campus,<br>
-                all in one place.
-            </h1>
+    <div class="container">
 
-            <p class="hero-description">
-                StudentX is a social platform designed for university
-                students to connect, communicate, and stay involved
-                in campus activities.
-            </p>
+        <div class="row align-items-center g-5">
 
-            <div class="hero-buttons">
+            <div class="col-lg-6">
 
-                {% if user.is_authenticated %}
+                <div class="campus-label">
 
-                    <span class="btn btn-light rounded-pill px-4 py-3">
-                        Welcome, {{ user.username }}!
+                    <i class="bi bi-mortarboard me-2"></i>
+
+                    Built for the UTRGV community
+
+                </div>
+
+                <h1 class="hero-title">
+
+                    Your campus.
+
+                    <br>
+
+                    Your people.
+
+                    <br>
+
+                    <span class="orange-text">
+                        Your StudentX.
                     </span>
 
-                {% else %}
+                </h1>
+
+                <p class="hero-description">
+
+                    Connect with fellow Vaqueros, share your campus
+                    experiences, buy and sell student essentials,
+                    and build meaningful connections.
+
+                    Everything in one place.
+
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+
+                    {% if user.is_authenticated %}
+
+                    <a href="{% url 'student_home' %}"
+                       class="btn-orange">
+
+                        Go to StudentX
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    {% else %}
 
                     <a href="{% url 'register' %}"
-                       class="btn btn-light rounded-pill px-4 py-3">
-                        Join with your school email
+                       class="btn-orange">
+
+                        Get Started
+
+                        <i class="bi bi-arrow-right"></i>
+
                     </a>
 
-                {% endif %}
+                    <a href="{% url 'login' %}"
+                       class="btn-orange-outline">
 
-                <a href="#features"
-                   class="btn btn-outline-light rounded-pill px-4 py-3">
-                    See what's inside
-                </a>
+                        Log In
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="muted mt-4 small">
+
+                    <i class="bi bi-check-circle orange-text me-1"></i>
+
+                    Free to join. Built for students.
+
+                </p>
 
             </div>
-        </div>
 
+            <!-- APP PREVIEW -->
 
-        <!-- Right Side -->
-        <div class="col-lg-5">
-
-            <div class="campus-preview">
-
-                <h4>Campus</h4>
+            <div class="col-lg-6">
 
                 <div class="preview-card">
-                    <small>TONIGHT · 7:00 PM</small>
-                    <h5>Club Fair Social</h5>
-                    <p>Student Union · hosted by 6 clubs</p>
-                    <span class="badge bg-light text-dark">
-                        RSVP
-                    </span>
-                </div>
 
-                <div class="preview-card">
-                    <small>CAMPUS CHAT</small>
-                    <p>
-                        Anyone want to study for the midterm tonight?
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <h5 class="fw-bold mb-0">
+
+                            Campus Feed
+
+                        </h5>
+
+                        <span class="campus-label mb-0">
+
+                            UTRGV
+
+                        </span>
+
+                    </div>
+
+                    <div class="preview-post">
+
+                        <div class="d-flex align-items-center gap-3 mb-3">
+
+                            <div class="preview-avatar">A</div>
+
+                            <div>
+
+                                <strong>Alex</strong>
+
+                                <div class="muted small">
+                                    Computer Science
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <p>
+
+                            Anyone studying for finals at the
+                            library this week?
+
+                        </p>
+
+                        <div class="d-flex gap-4 muted small">
+
+                            <span>
+
+                                <i class="bi bi-heart-fill orange-text"></i>
+
+                                12 Likes
+
+                            </span>
+
+                            <span>
+
+                                <i class="bi bi-chat orange-text"></i>
+
+                                4 Comments
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="preview-post">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            <div class="feature-icon mb-0">
+
+                                <i class="bi bi-book"></i>
+
+                            </div>
+
+                            <div>
+
+                                <strong>Engineering Textbook</strong>
+
+                                <div class="orange-text fw-bold">
+
+                                    $35.00
+
+                                </div>
+
+                                <small class="muted">
+
+                                    Student Marketplace
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="preview-post">
+
+                        <div class="d-flex align-items-center gap-3">
+
+                            <div class="feature-icon mb-0">
+
+                                <i class="bi bi-chat-dots"></i>
+
+                            </div>
+
+                            <div>
+
+                                <strong>Stay Connected</strong>
+
+                                <div class="muted small">
+
+                                    Message fellow students.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <p class="muted small text-center mt-3 mb-0">
+                        Example of the StudentX experience
                     </p>
-                    <p class="chat-reply">
-                        I'm in. Library at 8?
-                    </p>
-                </div>
 
-                <div class="preview-card">
-                    <small>MARKETPLACE</small>
-                    <h6>
-                        Intro textbook, like new — $20
-                    </h6>
                 </div>
 
             </div>
+
         </div>
 
     </div>
+
 </section>
 
+<!-- FEATURES -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<section id="features" class="public-section">
 
+    <div class="container">
 
-<!-- features page, displaying everything offered -->
+        <div class="text-center mb-5">
 
+            <span class="orange-text fw-semibold">
 
-<section id="features" class="features-section">
-    <h2>What StudentX Offers</h2>
-    <p class="features-intro">
-        Everything you need to stay connected on campus.
-    </p>
+                EXPLORE STUDENTX
 
-    <div class="features-grid">
-        <div class="feature-card">
-            <h3>Clubs & Organizations</h3>
-            <p>Discover clubs and connect with other students.</p>
+            </span>
+
+            <h2 class="section-title mt-2">
+
+                Everything you need on campus.
+
+            </h2>
+
+            <p class="muted">
+
+                One platform. A connected student community.
+
+            </p>
+
         </div>
 
-        <div class="feature-card">
-            <h3>Campus Events</h3>
-            <p>Find upcoming events and campus activities.</p>
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <i class="bi bi-newspaper"></i>
+
+                    </div>
+
+                    <h4>Campus Feed</h4>
+
+                    <p class="muted">
+
+                        Share updates, photos, questions and
+                        experiences with fellow students.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <i class="bi bi-shop"></i>
+
+                    </div>
+
+                    <h4>Marketplace</h4>
+
+                    <p class="muted">
+
+                        Buy and sell textbooks, electronics,
+                        furniture and school supplies.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <i class="bi bi-chat-dots"></i>
+
+                    </div>
+
+                    <h4>Private Messages</h4>
+
+                    <p class="muted">
+
+                        Connect directly with classmates
+                        and other campus members.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <i class="bi bi-person-circle"></i>
+
+                    </div>
+
+                    <h4>Student Profiles</h4>
+
+                    <p class="muted">
+
+                        Personalize your profile and share
+                        your university and major.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <i class="bi bi-search"></i>
+
+                    </div>
+
+                    <h4>Smart Search</h4>
+
+                    <p class="muted">
+
+                        Find students, campus posts and
+                        Marketplace listings.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <i class="bi bi-shield-check"></i>
+
+                    </div>
+
+                    <h4>Community Safety</h4>
+
+                    <p class="muted">
+
+                        Report inappropriate content and help
+                        maintain a respectful community.
+
+                    </p>
+
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="feature-card">
-            <h3>Campus Chat</h3>
-            <p>Communicate with classmates and other students.</p>
-        </div>
-
-        <div class="feature-card">
-            <h3>Marketplace</h3>
-            <p>Buy and sell items with fellow students.</p>
-        </div>
-
-        <div class="feature-card">
-            <h3>Campus Updates</h3>
-            <p>Stay updated with campus news and announcements.</p>
-        </div>
-
-        <div class="feature-card">
-            <h3>Student Help</h3>
-            <p>Ask questions and get help from other students.</p>
-        </div>
     </div>
+
 </section>
+
+<!-- HOW IT WORKS -->
+
+<section id="how-it-works" class="public-section">
+
+    <div class="container text-center">
+
+        <h2 class="section-title">
+
+            Get connected in three steps.
+
+        </h2>
+
+        <p class="muted mb-5">
+
+            Getting started is simple.
+
+        </p>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <strong>01</strong>
+
+                    </div>
+
+                    <h4>Create an Account</h4>
+
+                    <p class="muted">
+
+                        Register for your free StudentX account.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <strong>02</strong>
+
+                    </div>
+
+                    <h4>Build Your Profile</h4>
+
+                    <p class="muted">
+
+                        Add your photo, major and biography.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon">
+
+                        <strong>03</strong>
+
+                    </div>
+
+                    <h4>Start Connecting</h4>
+
+                    <p class="muted">
+
+                        Explore your campus community.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CALL TO ACTION -->
+
+<section class="public-section">
+
+    <div class="container">
+
+        <div class="cta-section text-center">
+
+            <h2 class="section-title">
+
+                Ready to connect, Vaquero?
+
+            </h2>
+
+            <p class="muted mb-4">
+
+                Your campus community is waiting.
+
+            </p>
+
+            {% if user.is_authenticated %}
+
+            <a href="{% url 'student_home' %}"
+               class="btn-orange">
+
+                Open StudentX
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+            {% else %}
+
+            <a href="{% url 'register' %}"
+               class="btn-orange">
+
+                Join StudentX Today
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer class="public-footer">
+
+    <div class="container">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <a href="{% url 'home' %}" class="brand-logo">
+
+                Student<span>X</span>
+
+            </a>
+
+            <span>
+
+                &copy; {% now "Y" %} StudentX.
+
+            </span>
+
+        </div>
+
+        <p class="small mt-3 mb-0">
+
+            Student-developed academic project.
+            Not an official UTRGV platform.
+
+        </p>
+
+    </div>
+
+</footer>
 
 </body>
+
 </html>

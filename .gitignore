@@ -1,5 +1,21 @@
+# Virtual environment
 venv/
+.venv/
+
+# Python
 __pycache__/
 *.pyc
+
+# Environment variables
 .env
+
+# Database
 db.sqlite3
+db.sqlite3.backup
+db.sqlite3-journal
+
+# Uploaded images
+media/
+
+# VS Code
+.vscode/
