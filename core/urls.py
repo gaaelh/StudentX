@@ -20,6 +20,12 @@ urlpatterns = [
     ),
 
     path(
+    'campus-feed/',
+    views.campus_feed,
+    name='campus_feed'
+),
+
+    path(
         'login/',
         auth_views.LoginView.as_view(
             template_name='core/login.html'

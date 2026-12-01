@@ -1,0 +1,468 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<h2 class="fw-bold">
+    Welcome back, {{ user.username }}!
+</h2>
+
+<p class="muted">Stay connected with your campus.</p>
+
+<form method="GET" action="{% url 'search' %}" class="mb-4">
+
+    <input type="search"
+           name="q"
+           placeholder="Search StudentX...">
+
+</form>
+
+<div class="row g-4">
+
+    <div class="col-xl-8">
+
+        <h4 class="mb-3">Campus Feed</h4>
+
+        <div class="panel">
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="d-flex gap-3">
+
+                    <div class="avatar">
+                        {{ user.username|first|upper }}
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <textarea name="content"
+                                  maxlength="2000"
+                                  data-counter="post-counter"
+                                  placeholder="What's on your mind?"></textarea>
+
+                        <div class="counter" id="post-counter"></div>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <label>
+                        <i class="bi bi-image"></i> Add Photo
+                    </label>
+
+                    <input type="file"
+                           name="image"
+                           accept="image/*">
+
+                </div>
+
+                <div class="text-end mt-3">
+
+                    <button class="btn btn-light rounded-pill px-4">
+                        Post
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        {% for post in posts %}
+
+        <div class="panel" id="post-{{ post.id }}">
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+
+                <a href="{% url 'user_profile' post.author.username %}">
+
+                    {% if post.author.profile.avatar %}
+
+                    <img class="avatar"
+                         src="{{ post.author.profile.avatar.url }}"
+                         alt="Profile">
+
+                    {% else %}
+
+                    <div class="avatar">
+                        {{ post.author.username|first|upper }}
+                    </div>
+
+                    {% endif %}
+
+                </a>
+
+                <div class="flex-grow-1">
+
+                    <a href="{% url 'user_profile' post.author.username %}"
+                       class="fw-bold">
+                        {{ post.author.username }}
+                    </a>
+
+                    <div class="muted">
+                        {{ post.created_at|timesince }} ago
+                    </div>
+
+                </div>
+
+                {% if post.author == user %}
+
+                <form method="POST"
+                      action="{% url 'delete_post' post.id %}"
+                      onsubmit="return confirm('Delete this post?')">
+
+                    {% csrf_token %}
+
+                    <button class="action danger" title="Delete post">
+                        <i class="bi bi-trash"></i>
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <button type="button"
+                        class="action"
+                        data-bs-toggle="modal"
+                        data-bs-target="#report-post-{{ post.id }}"
+                        title="Report post">
+
+                    <i class="bi bi-flag"></i>
+
+                </button>
+
+                {% endif %}
+
+            </div>
+
+            <p class="content-text">{{ post.content }}</p>
+
+            {% if post.image %}
+
+            <img class="post-image mb-3"
+                 src="{{ post.image.url }}"
+                 alt="Post image">
+
+            {% endif %}
+
+            <hr>
+
+            <div class="d-flex align-items-center gap-4">
+
+                <form method="POST"
+                      action="{% url 'like_post' post.id %}">
+
+                    {% csrf_token %}
+
+                    <button class="action {% if user in post.likes.all %}liked{% endif %}">
+
+                        <i class="bi {% if user in post.likes.all %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+
+                        {{ post.total_likes }}
+                        Like{{ post.total_likes|pluralize }}
+
+                    </button>
+
+                </form>
+
+                <button type="button"
+                        class="action"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#comments-{{ post.id }}"
+                        aria-expanded="false">
+
+                    <i class="bi bi-chat"></i>
+
+                    {{ post.total_comments }}
+                    Comment{{ post.total_comments|pluralize }}
+
+                </button>
+
+            </div>
+
+            <div class="collapse mt-3" id="comments-{{ post.id }}">
+
+                <hr>
+
+                {% for comment in post.comments.all %}
+
+                <div class="d-flex gap-2 mb-3">
+
+                    <div class="avatar">
+                        {{ comment.author.username|first|upper }}
+                    </div>
+
+                    <div class="comment-bubble">
+
+                        <div class="d-flex align-items-center justify-content-between">
+
+                            <a class="fw-bold"
+                               href="{% url 'user_profile' comment.author.username %}">
+                                {{ comment.author.username }}
+                            </a>
+
+                            {% if comment.author == user %}
+
+                            <form method="POST"
+                                  action="{% url 'delete_comment' comment.id %}"
+                                  onsubmit="return confirm('Delete this comment?')">
+
+                                {% csrf_token %}
+
+                                <button class="action danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            <button type="button"
+                                    class="action"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#report-comment-{{ comment.id }}">
+
+                                <i class="bi bi-flag"></i>
+
+                            </button>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="content-text">{{ comment.content }}</div>
+
+                        <small class="muted">
+                            {{ comment.created_at|timesince }} ago
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <p class="muted">No comments yet.</p>
+
+                {% endfor %}
+
+                <form method="POST"
+                      action="{% url 'add_comment' post.id %}">
+
+                    {% csrf_token %}
+
+                    <div class="d-flex gap-2">
+
+                        <input type="text"
+                               name="content"
+                               maxlength="500"
+                               data-counter="counter-{{ post.id }}"
+                               placeholder="Write a comment..."
+                               required>
+
+                        <button class="action">
+                            <i class="bi bi-send fs-5"></i>
+                        </button>
+
+                    </div>
+
+                    <div class="counter" id="counter-{{ post.id }}"></div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% if post.author != user %}
+
+        <div class="modal fade" id="report-post-{{ post.id }}" tabindex="-1">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content">
+
+                    <form method="POST"
+                          action="{% url 'report_post' post.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="modal-header">
+
+                            <h5>Report Post</h5>
+
+                            <button type="button"
+                                    class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"></button>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <label>Reason</label>
+
+                            <select name="reason" required>
+                                <option value="spam">Spam</option>
+                                <option value="harassment">Harassment</option>
+                                <option value="inappropriate">Inappropriate content</option>
+                                <option value="scam">Scam or fraud</option>
+                                <option value="other">Other</option>
+                            </select>
+
+                            <textarea name="details"
+                                      maxlength="500"
+                                      class="mt-3"
+                                      placeholder="Additional details (optional)"></textarea>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-light">
+                                Submit Report
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        {% for comment in post.comments.all %}
+
+        {% if comment.author != user %}
+
+        <div class="modal fade" id="report-comment-{{ comment.id }}" tabindex="-1">
+
+            <div class="modal-dialog modal-dialog-centered">
+
+                <div class="modal-content">
+
+                    <form method="POST"
+                          action="{% url 'report_comment' comment.id %}">
+
+                        {% csrf_token %}
+
+                        <div class="modal-header">
+
+                            <h5>Report Comment</h5>
+
+                            <button type="button"
+                                    class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"></button>
+
+                        </div>
+
+                        <div class="modal-body">
+
+                            <label>Reason</label>
+
+                            <select name="reason" required>
+                                <option value="spam">Spam</option>
+                                <option value="harassment">Harassment</option>
+                                <option value="inappropriate">Inappropriate content</option>
+                                <option value="scam">Scam or fraud</option>
+                                <option value="other">Other</option>
+                            </select>
+
+                            <textarea name="details"
+                                      maxlength="500"
+                                      class="mt-3"
+                                      placeholder="Additional details"></textarea>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button class="btn btn-light">
+                                Submit Report
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+        {% endfor %}
+
+        {% empty %}
+
+        <div class="panel text-center py-5">
+
+            <i class="bi bi-newspaper fs-1"></i>
+
+            <h5 class="mt-3">No posts yet</h5>
+
+            <p class="muted">Be the first to share something!</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="col-xl-4">
+
+        <div class="panel">
+
+            <h5>Messages</h5>
+
+            <p class="muted">
+                {{ unread }} unread message{{ unread|pluralize }}
+            </p>
+
+            <a href="{% url 'inbox' %}"
+               class="btn btn-outline-light w-100">
+                Open Messages
+            </a>
+
+        </div>
+
+        <div class="panel">
+
+            <h5>Marketplace</h5>
+
+            {% for listing in listings %}
+
+            <div class="border-bottom border-secondary py-3">
+
+                <strong>{{ listing.title }}</strong>
+
+                <div class="muted">${{ listing.price }}</div>
+
+            </div>
+
+            {% empty %}
+
+            <p class="muted">No listings yet.</p>
+
+            {% endfor %}
+
+            <a href="{% url 'marketplace' %}"
+               class="btn btn-outline-light w-100 mt-3">
+                View Marketplace
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

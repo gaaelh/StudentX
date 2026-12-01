@@ -112,7 +112,7 @@ def dashboard(request):
 
 
 @login_required
-def student_home(request):
+def campus_feed(request):
 
     Profile.objects.get_or_create(user=request.user)
 
@@ -124,7 +124,7 @@ def student_home(request):
 
             show_errors(request, form)
 
-            return redirect('student_home')
+            return redirect('campus_feed')
 
         content = form.cleaned_data.get('content', '')
         image = form.cleaned_data.get('image')
@@ -144,7 +144,7 @@ def student_home(request):
 
                 messages.warning(request, error)
 
-                return redirect('student_home')
+                return redirect('campus_feed')
 
             Post.objects.create(
                 author=request.user,
@@ -152,7 +152,7 @@ def student_home(request):
                 image=image or ''
             )
 
-        return redirect('student_home')
+        return redirect('campus_feed')
 
     posts = Post.objects.select_related(
         'author'
@@ -168,7 +168,7 @@ def student_home(request):
         is_read=False
     ).count()
 
-    return render(request, 'core/student_home.html', {
+    return render(request, 'core/campus_feed.html', {
         'posts': posts,
         'listings': listings,
         'unread': unread
@@ -187,7 +187,7 @@ def delete_post(request, post_id):
 
     post.delete()
 
-    return redirect('student_home')
+    return redirect('campus_feed')
 
 
 @login_required
@@ -204,7 +204,7 @@ def like_post(request, post_id):
 
         post.likes.add(request.user)
 
-    return redirect('student_home')
+    return redirect('campus_feed')
 
 
 @login_required
@@ -222,7 +222,7 @@ def add_comment(request, post_id):
             'Comments must contain 1 to 500 characters.'
         )
 
-        return redirect('student_home')
+        return redirect('campus_feed')
 
     with transaction.atomic():
 
@@ -239,7 +239,7 @@ def add_comment(request, post_id):
 
             messages.warning(request, error)
 
-            return redirect('student_home')
+            return redirect('campus_feed')
 
         Comment.objects.create(
             post=post,
@@ -247,7 +247,7 @@ def add_comment(request, post_id):
             content=content
         )
 
-    return redirect('student_home')
+    return redirect('campus_feed')
 
 
 @login_required
@@ -262,7 +262,7 @@ def delete_comment(request, comment_id):
 
     comment.delete()
 
-    return redirect('student_home')
+    return redirect('campus_feed')
 
 
 def create_report(request, target):
@@ -274,7 +274,7 @@ def create_report(request, target):
             'You cannot report your own content.'
         )
 
-        return redirect('student_home')
+        return redirect('campus_feed')
 
     reason = request.POST.get('reason', '')
     details = request.POST.get('details', '').strip()
@@ -283,13 +283,13 @@ def create_report(request, target):
 
         messages.warning(request, 'Invalid report reason.')
 
-        return redirect('student_home')
+        return redirect('campus_feed')
 
     if len(details) > 500:
 
         messages.warning(request, 'Report details are too long.')
 
-        return redirect('student_home')
+        return redirect('campus_feed')
 
     target_data = (
         {'post': target}
@@ -309,7 +309,7 @@ def create_report(request, target):
                 'You already reported this content.'
             )
 
-            return redirect('student_home')
+            return redirect('campus_feed')
 
         error = check_activity(
             request.user,
@@ -321,7 +321,7 @@ def create_report(request, target):
 
             messages.warning(request, error)
 
-            return redirect('student_home')
+            return redirect('campus_feed')
 
         report, created = Report.objects.get_or_create(
             reporter=request.user,
@@ -346,7 +346,7 @@ def create_report(request, target):
             'You already reported this content.'
         )
 
-    return redirect('student_home')
+    return redirect('campus_feed')
 
 
 @login_required
@@ -693,4 +693,20 @@ def account_settings(request):
     return render(request, 'core/settings.html', {
         'account_form': account_form,
         'password_form': password_form
+    })
+
+@login_required
+def student_home(request):
+
+    Profile.objects.get_or_create(user=request.user)
+
+    posts = Post.objects.select_related('author').order_by('-pk')[:5]
+
+    listings = Listing.objects.filter(
+        sold=False
+    ).select_related('seller').order_by('-pk')[:5]
+
+    return render(request, 'core/student_home.html', {
+        'posts': posts,
+        'listings': listings,
     })

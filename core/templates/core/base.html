@@ -16,7 +16,7 @@
 
     <style>
 
-        :root {
+      /*  :root {
             --utrgv-orange: #F05023;
             --utrgv-orange-hover: #D94319;
             --utrgv-gray: #63666A;
@@ -26,7 +26,19 @@
             --border: #303030;
             --white: #FFFFFF;
             --muted: #A0A0A0;
-        }
+        } */
+
+        :root {
+            --utrgv-orange: #F05023;
+            --utrgv-orange-hover: #D94319;
+            --utrgv-gray: #63666A;
+            --background: #252525;
+            --sidebar: #343638;
+            --panel: #36383A;
+            --border: #4B4D50;
+            --white: #FFFFFF;
+            --muted: #C0C0C0;
+}
 
         * {
             box-sizing: border-box;
@@ -151,6 +163,7 @@
             border-radius: 14px;
             padding: 22px;
             margin-bottom: 20px;
+            border-top: 3px solid var(--utrgv-orange);
         }
 
         .muted {
@@ -462,8 +475,8 @@
 
             </a>
 
-            <a class="nav-link"
-               href="{% url 'student_home' %}">
+            <a class="nav-link {% if request.resolver_match.url_name == 'campus_feed' %}active{% endif %}"
+                href="{% url 'campus_feed' %}">
 
                 <i class="bi bi-newspaper"></i>
                 <span>Campus Feed</span>
