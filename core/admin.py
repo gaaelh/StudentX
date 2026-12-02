@@ -8,6 +8,7 @@ from .models import (
     Listing,
     Message,
     ActivityLog,
+    Announcement,
 )
 
 
@@ -87,3 +88,24 @@ class ActivityLogAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+
+    list_display = [
+        'title',
+        'author',
+        'created_at',
+        'published'
+    ]
+
+    list_filter = ['published', 'created_at']
+    search_fields = ['title', 'content']
+    readonly_fields = ['author', 'created_at']
+
+    def save_model(self, request, obj, form, change):
+
+        if not change:
+            obj.author = request.user
+
+        super().save_model(request, obj, form, change)

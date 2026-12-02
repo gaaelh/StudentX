@@ -556,7 +556,15 @@
 
                     <strong>{{ user.username }}</strong>
 
-                    <div class="muted">Student</div>
+                    <div class="muted">
+                        {% if user.is_superuser %}
+                            Super Admin
+                        {% elif user.is_staff %}
+                            Administrator
+                        {% else %}
+                            Student
+                        {% endif %}
+                    </div>
 
                 </div>
 

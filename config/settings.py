@@ -89,3 +89,7 @@ LOGIN_REDIRECT_URL = 'student_home'
 LOGOUT_REDIRECT_URL = 'home'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+AUTHENTICATION_BACKENDS = [
+    'core.backends.EmailOrUsernameBackend',
+]

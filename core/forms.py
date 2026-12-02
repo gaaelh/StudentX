@@ -34,6 +34,11 @@ class StudentRegistrationForm(UserCreationForm):
 
         email = self.cleaned_data['email'].strip().lower()
 
+        if email.endswith('@studentx.com'):
+            raise forms.ValidationError(
+                'This email domain is reserved for StudentX administrators.'
+            )
+
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(
                 'This email is already registered.'
@@ -111,9 +116,20 @@ class AccountForm(forms.ModelForm):
         model = User
         fields = ['first_name', 'last_name', 'email']
 
+    
     def clean_email(self):
 
         email = self.cleaned_data['email'].strip().lower()
+
+        if email.endswith('@studentx.com') and not self.instance.is_staff:
+            raise forms.ValidationError(
+                'This email domain is reserved for StudentX administrators.'
+            )
+
+        if self.instance.is_staff and not email.endswith('@studentx.com'):
+            raise forms.ValidationError(
+                'Administrators must use a StudentX email.'
+            )
 
         if User.objects.filter(
             email__iexact=email

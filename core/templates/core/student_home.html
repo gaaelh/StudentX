@@ -17,7 +17,33 @@
 
     <hr>
 
+    {% for announcement in announcements %}
+
+    <div class="mb-3">
+
+        <h5 style="color: var(--utrgv-orange);">
+            {{ announcement.title }}
+        </h5>
+
+        <p class="muted">
+            <i class="bi bi-calendar-event"></i>
+            {{ announcement.created_at|date:"F j, Y" }}
+            | StudentX Administration
+        </p>
+
+        <p class="content-text">{{ announcement.content }}</p>
+
+    </div>
+
+    {% if not forloop.last %}
+        <hr>
+    {% endif %}
+
+{% empty %}
+
     <p class="muted">No campus announcements at this time.</p>
+
+{% endfor %}
 </div>
 
 <!-- Recent Campus Activity -->

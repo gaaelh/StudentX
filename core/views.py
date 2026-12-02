@@ -29,6 +29,7 @@ from .models import (
     Listing,
     Message,
     ActivityLog,
+    Announcement,
 )
 
 
@@ -700,6 +701,10 @@ def student_home(request):
 
     Profile.objects.get_or_create(user=request.user)
 
+    announcements = Announcement.objects.filter(
+        published=True
+    )[:5]
+
     posts = Post.objects.select_related('author').order_by('-pk')[:5]
 
     listings = Listing.objects.filter(
@@ -707,6 +712,7 @@ def student_home(request):
     ).select_related('seller').order_by('-pk')[:5]
 
     return render(request, 'core/student_home.html', {
+        'announcements': announcements,
         'posts': posts,
         'listings': listings,
     })
